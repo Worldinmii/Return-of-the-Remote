@@ -4,7 +4,7 @@
 
 > These ARE the keys you're looking for.
 
-Built for the **Fly.io Sprites hackathon** by [you] and James.
+Built for the **Fly.io Sprites hackathon** by Raul and James.
 
 ---
 
