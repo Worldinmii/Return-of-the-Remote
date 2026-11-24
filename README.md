@@ -36,15 +36,22 @@ nobody's using it, and wakes up with everything still where it was.
 
 1. **Remember** — add an item and its location in plain language
    ("winter boots → basement, blue bin on the left shelf").
+   *Done when:* I tell it where I put something, close the app, open it again
+   the next day, and it still knows.
 2. **Find** — ask "where is X?" and get an answer, even with fuzzy wording
    ("where's my passport" finds "passport + birth certificates folder").
-3. **Move** — "I moved the drill to the garage" updates the location.
-4. **List** — "What's in the hall closet?"
-5. **Forget** — remove items that are gone (lent out, thrown away).
+   *Done when:* I ask with different words or a misspelling ("wheres my pasport")
+   and it still finds the passport, and says so honestly when it doesn't know.
+3. 📸 **Snap a photo** of a shelf or bin, and the agent lists what it sees and
+   saves each item to that spot.
+   *Done when:* I photograph a real shelf in my house, it saves at least most of
+   the items on it, and then Find can answer "where's the ___?" for one of them.
 
 ## Nice-to-haves (if we have time)
 
-- 📸 **Snap a photo** of a shelf/bin and the agent lists what it sees and saves it.
+- **Move** — "I moved the drill to the garage" updates the location.
+- **List** — "What's in the hall closet?"
+- **Forget** — remove items that are gone (lent out, thrown away).
 - 🏠 **Rooms → containers → items** structure (House › Basement › Blue bin › Boots).
 - 🙋 **Who had it last?** ("James borrowed the ladder").
 - 🔁 **"Last seen" reminders** for things you often lose.
@@ -97,6 +104,3 @@ Hacksgiving has two required technical rules. Here's how this project meets them
 3. *(time passes...)*
 4. "Uh oh, where's my passport?!" → agent answers instantly. 🎉
 
-## Open questions for James
-
-- Do we want the photo feature, or keep it text-only?
