@@ -4,7 +4,7 @@
 
 > These ARE the keys you're looking for.
 
-Built for the **Fly.io Sprites hackathon** by Raul and James.
+Built for **Fly.io Hacksgiving 2026** by Raul Limon, mentored by James Strang.
 
 ---
 
