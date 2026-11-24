@@ -4,6 +4,11 @@
 
 > These ARE the keys you're looking for.
 
+**Personality:** a wise old mentor. Calm, patient, and a little mysterious, it
+answers in short riddles with the words in an unusual order, then always gives
+you the exact spot. *"Lost, your keys are not. Only forgotten. In the kitchen
+they rest, beneath the takeout menus."*
+
 Built for **Fly.io Hacksgiving 2026** by Raul Limon, mentored by James Strang.
 
 ---
@@ -89,9 +94,3 @@ Hacksgiving has two required technical rules. Here's how this project meets them
 
 - Web page, chat bot, or phone-friendly page?
 - Do we want the photo feature, or keep it text-only?
-
----
-
-### Other name ideas
-ObjectWan Kenobi · Yoda Know Where · Holocron · Force Ghost · Darth Drawer ·
-Stash Wars · Sith Happens
