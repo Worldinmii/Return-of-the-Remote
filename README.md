@@ -54,6 +54,18 @@ nobody's using it, and wakes up with everything still where it was.
 - **Checkpoints** → we can snapshot the inventory and roll back if something
   goes wrong during the demo.
 
+## Meeting the Hacksgiving rules
+
+Hacksgiving has two required technical rules. Here's how this project meets them:
+
+1. **The agent runs on a Fly.io Sprite.** The agent and its house inventory
+   live on a Sprite, so its memory stays put between conversations.
+2. **The agent uses at least one Sprites connector.** It uses the
+   **OpenRouter** connector to reach the AI model that understands what you
+   tell it ("I put the keys in the junk drawer") and answers your questions.
+   The connector keeps the OpenRouter key with Fly.io, so the key is never
+   stored on the Sprite.
+
 ## Rough plan
 
 | Step | What | Who |
@@ -76,8 +88,6 @@ nobody's using it, and wakes up with everything still where it was.
 ## Open questions for James
 
 - Web page, chat bot, or phone-friendly page?
-- Which AI model / API are we using inside the Sprite?
-- When is the hackathon deadline and how do we submit?
 - Do we want the photo feature, or keep it text-only?
 
 ---
