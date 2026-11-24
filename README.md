@@ -59,6 +59,13 @@ nobody's using it, and wakes up with everything still where it was.
 - **Checkpoints** → we can snapshot the inventory and roll back if something
   goes wrong during the demo.
 
+## How you talk to it
+
+You chat with it through a web page you can install on your iPhone or Mac like
+an app (a progressive web app), served from the Sprite's own web address.
+Why: you need it when you're standing somewhere in the house with your phone,
+it's just one thing to build, and judges can try it from a link.
+
 ## Meeting the Hacksgiving rules
 
 Hacksgiving has two required technical rules. Here's how this project meets them:
@@ -92,5 +99,4 @@ Hacksgiving has two required technical rules. Here's how this project meets them
 
 ## Open questions for James
 
-- Web page, chat bot, or phone-friendly page?
 - Do we want the photo feature, or keep it text-only?
