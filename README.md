@@ -85,6 +85,28 @@ Hacksgiving has two required technical rules. Here's how this project meets them
    The connector keeps the OpenRouter key with Fly.io, so the key is never
    stored on the Sprite.
 
+## Who can find your passport? (security)
+
+The agent is a map to our valuables, so not just anyone should be able to use it.
+
+- **Our real house stays behind Fly.io's login.** The Sprite's web address is
+  private: a stranger who opens it lands on a Fly.io sign-in page. Only people
+  in our Fly.io organization get through. To give my wife access, I add her
+  under **Team**. This costs nothing to build, and it's the strongest of the
+  options we looked at (a secret link, a password we build ourselves, or a
+  real login).
+- **Judges get a separate, public demo Sprite with a made-up house.** It can't
+  see our real items, so there's nothing real to find. It gets its own
+  OpenRouter key with its own small spending cap, so strangers can only spend
+  that.
+- **Spending is capped.** Every OpenRouter key has a credit limit. Our house's
+  key is capped at $5.
+- **Photos go to an AI company.** Before snapping a shelf, check the
+  background for mail with our address, documents, or an open safe.
+
+**The demo video uses made-up hiding places.** The video will be public, so we
+film the demo house, not our real one.
+
 ## Rough plan
 
 | Step | What | Who |
