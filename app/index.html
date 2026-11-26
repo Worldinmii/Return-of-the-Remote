@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Return of the Remote</title>
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2f5d50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Remote">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root { --bg:#f6f4ef; --card:#fff; --ink:#222; --muted:#777; --me:#2f5d50; --line:#e3e0d8; }
   @media (prefers-color-scheme: dark) {
@@ -56,6 +64,7 @@
 <script>
   const log = document.getElementById('log'), input = document.getElementById('m'),
         button = document.getElementById('b');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const history = [];
   let pending = [];   // things seen in a photo, still waiting for "where is this?"
 

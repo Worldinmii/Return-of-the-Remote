@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Return of the Remote app icon: an old TV with its remote, back home. -->
+  <rect width="512" height="512" fill="#2f5d50"/>
+  <!-- antennas -->
+  <line x1="256" y1="150" x2="196" y2="70" stroke="#f6f4ef" stroke-width="14" stroke-linecap="round"/>
+  <line x1="256" y1="150" x2="316" y2="70" stroke="#f6f4ef" stroke-width="14" stroke-linecap="round"/>
+  <!-- TV body -->
+  <rect x="96" y="146" width="320" height="236" rx="38" fill="#f6f4ef"/>
+  <!-- screen -->
+  <rect x="124" y="174" width="204" height="180" rx="26" fill="#1d2b27"/>
+  <!-- star glint on the screen -->
+  <path d="M226 228 l10 26 26 10 -26 10 -10 26 -10 -26 -26 -10 26 -10z" fill="#f2c14e"/>
+  <!-- knobs -->
+  <circle cx="372" cy="214" r="18" fill="#2f5d50"/>
+  <circle cx="372" cy="272" r="18" fill="#2f5d50"/>
+  <!-- feet -->
+  <rect x="146" y="380" width="26" height="30" rx="8" fill="#f6f4ef"/>
+  <rect x="340" y="380" width="26" height="30" rx="8" fill="#f6f4ef"/>
+  <!-- the remote, returned -->
+  <g transform="rotate(-18 330 410)">
+    <rect x="300" y="330" width="64" height="150" rx="18" fill="#f2c14e" stroke="#2f5d50" stroke-width="8"/>
+    <circle cx="332" cy="364" r="12" fill="#c0392b"/>
+    <circle cx="318" cy="400" r="7" fill="#2f5d50"/>
+    <circle cx="346" cy="400" r="7" fill="#2f5d50"/>
+    <circle cx="318" cy="426" r="7" fill="#2f5d50"/>
+    <circle cx="346" cy="426" r="7" fill="#2f5d50"/>
+  </g>
+</svg>

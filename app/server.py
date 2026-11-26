@@ -199,6 +199,17 @@ def chat(message, history, today, photo=None, pending=None):
 
 # ---------- the web page ----------
 
+# The only files the page may load (anything else is "Not found").
+STATIC = {
+    "index.html": "text/html; charset=utf-8",
+    "manifest.webmanifest": "application/manifest+json",
+    "sw.js": "text/javascript",
+    "icon.svg": "image/svg+xml",
+    "icon-192.png": "image/png",
+    "icon-512.png": "image/png",
+    "apple-touch-icon.png": "image/png",
+}
+
 class Handler(BaseHTTPRequestHandler):
     def send(self, code, body, ctype):
         self.send_response(code)
@@ -208,11 +219,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path.split("?")[0] in ("/", "/index.html"):
-            with open(os.path.join(HERE, "index.html"), "rb") as f:
-                self.send(200, f.read(), "text/html; charset=utf-8")
-        else:
-            self.send(404, b"Not found", "text/plain")
+        path = self.path.split("?")[0].lstrip("/") or "index.html"
+        if path not in STATIC:
+            return self.send(404, b"Not found", "text/plain")
+        with open(os.path.join(HERE, path), "rb") as f:
+            self.send(200, f.read(), STATIC[path])
 
     def do_POST(self):
         if self.path != "/api/chat":
