@@ -112,10 +112,21 @@ film the demo house, not our real one.
 The step-by-step build plan is in [PLAN.md](PLAN.md). To run your own copy, see
 [SETUP.md](SETUP.md).
 
-## Demo script idea
+## Demo script (60–90 seconds, made-up hiding places)
 
 1. "I just put my passport in the top drawer of the bedroom dresser."
-2. "Also, the Christmas lights are in the garage, red tote on the top shelf."
-3. *(time passes...)*
-4. "Uh oh, where's my passport?!" → agent answers instantly. 🎉
+2. 📸 Snap a shelf in the garage and say "garage, back wall". It lists what it
+   saw and saves every item there.
+3. Close the app. **The Sprite falls asleep.** After about 30 seconds with
+   nobody using it, it pauses. Later it goes into a deep sleep: memory
+   switched off, no computer costs, only the files on its disk stay.
+4. *(Time really passes. We film again hours later.)* Open the app from the
+   home screen. The request wakes the Sprite, and the app shows how long it
+   slept: *"😴 Asleep for 3 hours, I was. From deep sleep, I rose. Woke in
+   1.6 s, I did. Forgotten, nothing is."*
+5. "Uh oh, where's my passport?!" The agent answers right away, from the same
+   disk it slept with. 🎉
+
+That's the point of a Sprite: an agent that costs nothing while you're not
+using it, but never forgets.
 
