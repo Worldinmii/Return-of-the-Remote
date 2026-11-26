@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sqlite3
+import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -18,6 +19,25 @@ PHOTO_MODEL = os.environ.get("PHOTO_MODEL", "google/gemini-2.5-flash")  # better
 DB_PATH = os.path.expanduser(os.environ.get("HOUSE_DB", "~/house/inventory.db"))
 PORT = int(os.environ.get("PORT", "8080"))
 HERE = os.path.dirname(os.path.abspath(__file__))
+LAST_SEEN = os.path.join(os.path.dirname(DB_PATH), "last_seen")  # when anyone last used the app
+STARTED = time.time()  # a Sprite waking from deep sleep starts this app fresh
+
+
+def wake_report():
+    """How long the Sprite slept since the last visit, and whether it started fresh."""
+    now = time.time()
+    try:
+        with open(LAST_SEEN) as f:
+            last = float(f.read().strip())
+    except (OSError, ValueError):
+        last = None
+    try:
+        with open(LAST_SEEN, "w") as f:
+            f.write(str(now))
+    except OSError:
+        pass
+    return {"asleep_for": None if last is None else round(now - last),
+            "started_secs_ago": round(now - STARTED, 1)}
 
 _gateway = None
 
@@ -220,6 +240,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0].lstrip("/") or "index.html"
+        if path == "api/wake":
+            return self.send(200, json.dumps(wake_report()).encode(), "application/json")
         if path not in STATIC:
             return self.send(404, b"Not found", "text/plain")
         with open(os.path.join(HERE, path), "rb") as f:
@@ -244,6 +266,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Empty message")
             result = chat(message, data.get("history") or [], today,
                           photo=photo, pending=data.get("pending"))
+            wake_report()  # remember this visit, so the next wake-up knows how long it slept
             self.send(200, json.dumps(result).encode(), "application/json")
         except Exception as e:
             self.send(200, json.dumps({"reply": f"Something went wrong: {e}", "saved": []}).encode(),

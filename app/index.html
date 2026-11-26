@@ -24,6 +24,8 @@
   header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
   header h1 { margin: 0; font-size: 19px; }
   header p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  #wake { margin: 8px 0 0; padding: 7px 11px; border-radius: 10px; font-size: 14px;
+          background: var(--card); border: 1px solid var(--line); display: none; }
   #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px;
          max-width: 680px; width: 100%; margin: 0 auto; }
   .msg { max-width: 85%; padding: 10px 13px; border-radius: 16px; white-space: pre-wrap; word-wrap: break-word; }
@@ -49,6 +51,7 @@
 <header>
   <h1>📺 Return of the Remote</h1>
   <p>Tell me where you put things. Ask me later.</p>
+  <div id="wake"></div>
 </header>
 <div id="log">
   <div class="hint">Try: “I put the passport in the top drawer of the bedroom dresser.”<br>
@@ -65,6 +68,33 @@
   const log = document.getElementById('log'), input = document.getElementById('m'),
         button = document.getElementById('b');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // Show that the Sprite slept while nobody used it, and woke up remembering everything.
+  function nice(secs) {
+    if (secs < 90) return Math.round(secs) + ' seconds';
+    const m = Math.round(secs / 60);
+    if (m < 90) return m + ' minute' + (m === 1 ? '' : 's');
+    const h = Math.floor(m / 60), r = m % 60;
+    if (h < 48) return h + ' hour' + (h === 1 ? '' : 's') + (r ? ' ' + r + ' min' : '');
+    return Math.round(h / 24) + ' days';
+  }
+  (async () => {
+    try {
+      const nav = performance.getEntriesByType('navigation')[0];
+      const waitMs = nav ? nav.responseStart - nav.requestStart : null;
+      const w = await (await fetch('api/wake', {cache: 'no-store'})).json();
+      const box = document.getElementById('wake');
+      if (w.asleep_for != null && w.asleep_for > 60) {
+        const deep = w.started_secs_ago < 60 ? ' From deep sleep, I rose.' : '';
+        const took = waitMs ? ' Woke in ' + (waitMs / 1000).toFixed(1) + ' s, I did.' : '';
+        box.textContent = '😴 Asleep for ' + nice(w.asleep_for) + ', I was.' + deep + took +
+                          ' Forgotten, nothing is.';
+      } else {
+        box.textContent = '☀️ Awake, I am.';
+      }
+      box.style.display = 'block';
+    } catch (e) {}
+  })();
   const history = [];
   let pending = [];   // things seen in a photo, still waiting for "where is this?"
 
