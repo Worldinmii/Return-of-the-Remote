@@ -8,8 +8,24 @@
   <rect x="96" y="146" width="320" height="236" rx="38" fill="#f6f4ef"/>
   <!-- screen -->
   <rect x="124" y="174" width="204" height="180" rx="26" fill="#1d2b27"/>
-  <!-- star glint on the screen -->
-  <path d="M226 228 l10 26 26 10 -26 10 -10 26 -10 -26 -26 -10 26 -10z" fill="#f2c14e"/>
+  <!-- house keys on a ring, on the screen: "these ARE the keys you're looking for" -->
+  <g transform="rotate(-20 226 206)">
+    <circle cx="226" cy="252" r="22" fill="#e8ddc4"/>
+    <circle cx="226" cy="236" r="6" fill="#1d2b27"/>
+    <rect x="219" y="270" width="14" height="44" rx="4" fill="#e8ddc4"/>
+    <rect x="205" y="288" width="14" height="8" rx="2" fill="#e8ddc4"/>
+    <rect x="209" y="302" width="10" height="8" rx="2" fill="#e8ddc4"/>
+  </g>
+  <g transform="rotate(18 226 206)">
+    <circle cx="226" cy="254" r="24" fill="#f2c14e"/>
+    <circle cx="226" cy="236" r="6" fill="#1d2b27"/>
+    <rect x="218" y="274" width="16" height="50" rx="4" fill="#f2c14e"/>
+    <rect x="234" y="294" width="14" height="9" rx="2" fill="#f2c14e"/>
+    <rect x="234" y="310" width="10" height="9" rx="2" fill="#f2c14e"/>
+  </g>
+  <circle cx="226" cy="206" r="24" fill="none" stroke="#f6f4ef" stroke-width="7"/>
+  <!-- sparkle: found! -->
+  <path d="M292 196 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#f2c14e"/>
   <!-- knobs -->
   <circle cx="372" cy="214" r="18" fill="#2f5d50"/>
   <circle cx="372" cy="272" r="18" fill="#2f5d50"/>
