@@ -107,17 +107,10 @@ The agent is a map to our valuables, so not just anyone should be able to use it
 **The demo video uses made-up hiding places.** The video will be public, so we
 film the demo house, not our real one.
 
-## Rough plan
+## Building it
 
-| Step | What | Who |
-|------|------|-----|
-| 1 | Create repo, add James as collaborator | me |
-| 2 | Set up Fly.io account + first Sprite | |
-| 3 | Simple storage for items/locations (JSON or SQLite) | |
-| 4 | AI agent that turns chat into add/find/move/list actions | |
-| 5 | Simple web or chat page to talk to it | |
-| 6 | Load a demo house with fun items | |
-| 7 | Practice the demo | |
+The step-by-step build plan is in [PLAN.md](PLAN.md). To run your own copy, see
+[SETUP.md](SETUP.md).
 
 ## Demo script idea
 
