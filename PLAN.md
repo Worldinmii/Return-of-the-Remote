@@ -10,7 +10,7 @@ A few hours each day. Tick a box when its "done when" is true.
   saved as an item and a location. "Wheres my pasport" gets the answer, or an
   honest "I don't know".
   *Done when:* the Remember and Find tests in the README pass.
-- [ ] **2. The wise-mentor voice.** Answers come back as a short riddle, then
+- [x] **2. The wise-mentor voice.** Answers come back as a short riddle, then
   the exact spot.
   *Done when:* three answers in a row sound like the mentor and still name the
   right place.
