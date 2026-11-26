@@ -108,6 +108,10 @@ PHOTOS ("photo_items" and "photo_location" are [] and "" unless below says other
 - If PHOTO ITEMS WAITING is not "(none)" and this message says where they
   are (e.g. "that's the garage, back wall"), put that place in
   "photo_location". They will all be saved there; say so in "reply".
+- If the words with a photo name a specific thing and its place ("my
+  passport, in the closet safe"), ALSO put that in "save".
+- Only say something is saved/remembered if it is in "save", or in
+  "photo_items" with a "photo_location". If you still need a place, ask.
 
 VOICE for "reply": you are a wise old mentor. Calm, patient, a little
 mysterious. Start with one short riddle-like line, with the words in an
@@ -170,16 +174,21 @@ def chat(message, history, today, photo=None, pending=None):
                 saved.append({"item": item, "location": place})
             waiting = []
 
-        # Ordinary "I put X in Y" saves. A photo message only saves its own items.
-        if not photo:
-            done = {s["item"].lower() for s in saved}
-            for s in answer.get("save") or []:
-                item, location = str(s.get("item", "")).strip(), str(s.get("location", "")).strip()
-                if item and location and item.lower() not in done:
-                    save_item(con, item, location, today)
-                    saved.append({"item": item, "location": location})
-                    done.add(item.lower())
-        return {"reply": str(answer.get("reply", "")), "saved": saved, "pending": waiting}
+        # Ordinary "I put X in Y" saves (also when words come with a photo).
+        done = {s["item"].lower() for s in saved}
+        for s in answer.get("save") or []:
+            item, location = str(s.get("item", "")).strip(), str(s.get("location", "")).strip()
+            if item and location and item.lower() not in done:
+                save_item(con, item, location, today)
+                saved.append({"item": item, "location": location})
+                done.add(item.lower())
+
+        reply = str(answer.get("reply", ""))
+        # Log what really happened (never the photo itself), to spot problems.
+        print(json.dumps({"msg": message[:200], "photo": bool(photo), "model_json":
+                          {k: v for k, v in answer.items() if k != "reply"},
+                          "saved": saved, "pending": waiting}), flush=True)
+        return {"reply": reply, "saved": saved, "pending": waiting}
     finally:
         con.close()
 
