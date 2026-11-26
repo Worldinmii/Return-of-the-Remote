@@ -168,10 +168,12 @@ def chat(message, history, today, photo=None, pending=None):
         seen = [str(p).strip() for p in (answer.get("photo_items") or []) if str(p).strip()][:25] if photo else []
         waiting = seen or pending
         place = str(answer.get("photo_location") or "").strip()
+        photo_saved_note = ""
         if waiting and place:
             for item in dict.fromkeys(waiting):
                 save_item(con, item, place, today)
                 saved.append({"item": item, "location": place})
+            photo_saved_note = f"Remembered, they are. {len(saved)} things from your photo now rest at: {place}."
             waiting = []
 
         # Ordinary "I put X in Y" saves (also when words come with a photo).
@@ -184,6 +186,8 @@ def chat(message, history, today, photo=None, pending=None):
                 done.add(item.lower())
 
         reply = str(answer.get("reply", ""))
+        if photo_saved_note and not seen:
+            reply = photo_saved_note  # follow-up that only said where: say exactly what happened
         # Log what really happened (never the photo itself), to spot problems.
         print(json.dumps({"msg": message[:200], "photo": bool(photo), "model_json":
                           {k: v for k, v in answer.items() if k != "reply"},
