@@ -72,7 +72,11 @@ date they told you). It is the ONLY source of truth.
 INVENTORY:
 {inventory}
 
-Reply with a JSON object: {{"save": [{{"item": "...", "location": "..."}}], "reply": "..."}}
+PHOTO ITEMS WAITING FOR A LOCATION:
+{pending}
+
+Reply with a JSON object:
+{{"save": [{{"item": "...", "location": "..."}}], "pending": ["..."], "reply": "..."}}
 
 - If the person says where they put or keep something, add each thing to
   "save". "item" is a short name they would use to ask for it later
@@ -86,6 +90,20 @@ Reply with a JSON object: {{"save": [{{"item": "...", "location": "..."}}], "rep
 - If it is NOT in INVENTORY, say honestly that you don't know where it is.
   Never guess a location.
 - "save" is [] when nothing new was said.
+
+PHOTOS:
+- If the message has a photo, find the separate things in it that someone
+  might later look for (tools, boxes, cables, documents, decorations...).
+  Skip the shelf or furniture itself and anything you can't make out. Use
+  short everyday names, and add a detail when it helps tell things apart
+  ("red toolbox", "box of Christmas ornaments"). At most 25 items.
+- If the person said where the photo was taken, put every item in "save"
+  with that location and set "pending" to [].
+- If they did NOT say where, don't save anything yet: put the item names in
+  "pending", briefly say what you see, and ask where this is.
+- If PHOTO ITEMS WAITING is not "(none)" and this message says where they
+  are, save each waiting item at that location and set "pending" to [].
+  If the message is about something else, keep them in "pending" unchanged.
 
 VOICE for "reply": you are a wise old mentor. Calm, patient, a little
 mysterious. Start with one short riddle-like line, with the words in an
@@ -104,7 +122,7 @@ riddles; don't repeat the examples word for word."""
 
 
 def ask_model(messages):
-    body = json.dumps({"model": MODEL, "max_tokens": 500, "temperature": 0.2,
+    body = json.dumps({"model": MODEL, "max_tokens": 900, "temperature": 0.2,
                        "response_format": {"type": "json_object"},
                        "messages": messages}).encode()
     req = urllib.request.Request(gateway_url(), data=body,
@@ -113,16 +131,26 @@ def ask_model(messages):
         return json.load(r)["choices"][0]["message"]["content"]
 
 
-def chat(message, history, today):
+def chat(message, history, today, photo=None, pending=None):
+    """photo: a shrunk JPEG from the page, as a data: URL.
+    pending: item names from an earlier photo that still need a location."""
+    pending = [str(p)[:100] for p in (pending or [])][:25]
     con = db()
     try:
         rows = all_items(con)
         inventory = "\n".join(f"- {i} | {l} | {d}" for i, l, d in rows) or "(empty)"
-        messages = [{"role": "system", "content": RULES.format(today=today, inventory=inventory)}]
+        waiting = "\n".join(f"- {p}" for p in pending) or "(none)"
+        messages = [{"role": "system", "content": RULES.format(
+            today=today, inventory=inventory, pending=waiting)}]
         for turn in history[-6:]:
             if turn.get("role") in ("user", "assistant") and isinstance(turn.get("content"), str):
                 messages.append({"role": turn["role"], "content": turn["content"][:2000]})
-        messages.append({"role": "user", "content": message})
+        if photo:
+            messages.append({"role": "user", "content": [
+                {"type": "text", "text": message or "(a photo, no words)"},
+                {"type": "image_url", "image_url": {"url": photo, "detail": "high"}}]})
+        else:
+            messages.append({"role": "user", "content": message})
 
         answer = json.loads(ask_model(messages))
         saved = []
@@ -131,7 +159,8 @@ def chat(message, history, today):
             if item and location:
                 save_item(con, item, location, today)
                 saved.append({"item": item, "location": location})
-        return {"reply": str(answer.get("reply", "")), "saved": saved}
+        still_waiting = [str(p) for p in (answer.get("pending") or []) if str(p).strip()][:25]
+        return {"reply": str(answer.get("reply", "")), "saved": saved, "pending": still_waiting}
     finally:
         con.close()
 
@@ -158,16 +187,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404, b"Not found", "text/plain")
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if length > 50_000:
-                raise ValueError("Message too long")
+            if length > 6_000_000:
+                raise ValueError("That photo is too big")
             data = json.loads(self.rfile.read(length))
             message = str(data.get("message", "")).strip()[:2000]
             today = str(data.get("today", ""))
+            photo = data.get("photo") or None
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", today):
                 raise ValueError("Missing today's date")
-            if not message:
+            if photo is not None and not re.match(r"data:image/(jpeg|png|webp);base64,", str(photo)):
+                raise ValueError("That photo couldn't be read")
+            if not message and not photo:
                 raise ValueError("Empty message")
-            result = chat(message, data.get("history") or [], today)
+            result = chat(message, data.get("history") or [], today,
+                          photo=photo, pending=data.get("pending"))
             self.send(200, json.dumps(result).encode(), "application/json")
         except Exception as e:
             self.send(200, json.dumps({"reply": f"Something went wrong: {e}", "saved": []}).encode(),

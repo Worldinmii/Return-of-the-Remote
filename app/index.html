@@ -28,7 +28,13 @@
   input { flex: 1; min-width: 0; font-size: 17px; padding: 11px 14px; border-radius: 22px;
           border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   button { font-size: 17px; padding: 0 18px; border-radius: 22px; border: 0; background: var(--me); color: #fff; }
-  button:disabled { opacity: .5; }
+  button:disabled, .cam.busy { opacity: .5; }
+  .cam { display: flex; align-items: center; justify-content: center; width: 46px; flex: none;
+         border-radius: 22px; background: var(--card); border: 1px solid var(--line); font-size: 22px; cursor: pointer; }
+  .cam input { display: none; }
+  .msg img { display: block; max-width: 100%; max-height: 260px; border-radius: 10px; }
+  .msg img + span { display: block; margin-top: 6px; }
+  .waiting { font-size: 13px; color: var(--muted); margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -38,9 +44,12 @@
 </header>
 <div id="log">
   <div class="hint">Try: “I put the passport in the top drawer of the bedroom dresser.”<br>
-  Then: “Where's my passport?”</div>
+  Then: “Where's my passport?”<br><br>
+  📷 Or snap a shelf. Type where it is first (“garage, top shelf”), or I'll ask.<br>
+  Check the background for mail or documents first.</div>
 </div>
 <form id="f">
+  <label class="cam" id="camlabel" title="Snap a shelf">📷<input id="cam" type="file" accept="image/*"></label>
   <input id="m" autocomplete="off" placeholder="Where did you put it?" autofocus>
   <button id="b">Send</button>
 </form>
@@ -48,6 +57,7 @@
   const log = document.getElementById('log'), input = document.getElementById('m'),
         button = document.getElementById('b');
   const history = [];
+  let pending = [];   // things seen in a photo, still waiting for "where is this?"
 
   function today() {
     const d = new Date();
@@ -55,42 +65,102 @@
            String(d.getDate()).padStart(2, '0');
   }
 
-  function add(text, who, saved) {
+  function add(text, who, saved, photo, waiting) {
     const hint = log.querySelector('.hint');
     if (hint) hint.remove();
     const div = document.createElement('div');
     div.className = 'msg ' + who;
-    div.textContent = text;
+    if (photo) {
+      const img = document.createElement('img');
+      img.src = photo;
+      div.appendChild(img);
+    }
+    if (text) {
+      const t = document.createElement('span');
+      t.textContent = text;
+      div.appendChild(t);
+    }
     if (saved && saved.length) {
       const s = document.createElement('div');
       s.className = 'saved';
       s.textContent = 'Saved: ' + saved.map(x => x.item + ' → ' + x.location).join('; ');
       div.appendChild(s);
     }
+    if (waiting && waiting.length) {
+      const w = document.createElement('div');
+      w.className = 'waiting';
+      w.textContent = 'Waiting for a spot: ' + waiting.join(', ');
+      div.appendChild(w);
+    }
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
   }
 
-  document.getElementById('f').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const message = input.value.trim();
-    if (!message) return;
-    input.value = '';
-    add(message, 'me');
+  // Shrink a phone photo (often 4000px+) so it uploads fast and costs less.
+  function shrink(file, maxSide = 1280) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+      img.src = url;
+    });
+  }
+
+  async function send(message, photo) {
+    add(message, 'me', null, photo);
     button.disabled = true;
     try {
       const r = await fetch('api/chat', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({message, history: history.slice(-6), today: today()})
+        body: JSON.stringify({message, photo, pending, history: history.slice(-6), today: today()})
       });
       const data = await r.json();
-      add(data.reply, 'bot', data.saved);
-      history.push({role: 'user', content: message}, {role: 'assistant', content: data.reply});
+      if (Array.isArray(data.pending)) pending = data.pending;
+      add(data.reply, 'bot', data.saved, null, data.pending);
+      history.push({role: 'user', content: (photo ? '[photo] ' : '') + message},
+                   {role: 'assistant', content: data.reply});
     } catch (err) {
       add('I could not reach the house. Check your connection and try again.', 'bot');
     }
     button.disabled = false;
     input.focus();
+  }
+
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const message = input.value.trim();
+    if (!message) return;
+    input.value = '';
+    send(message, null);
+  });
+
+  const cam = document.getElementById('cam'), camLabel = document.getElementById('camlabel');
+  cam.addEventListener('change', async () => {
+    const file = cam.files[0];
+    cam.value = '';
+    if (!file) return;
+    camLabel.classList.add('busy');
+    let photo;
+    try {
+      photo = await shrink(file);
+    } catch (err) {
+      add('That photo could not be opened. Try taking it again.', 'bot');
+      camLabel.classList.remove('busy');
+      return;
+    }
+    const message = input.value.trim();
+    input.value = '';
+    await send(message, photo);
+    camLabel.classList.remove('busy');
   });
 </script>
 </body>
