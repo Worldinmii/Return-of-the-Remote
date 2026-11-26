@@ -14,6 +14,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MODEL = os.environ.get("MODEL", "openai/gpt-4o-mini")
+PHOTO_MODEL = os.environ.get("PHOTO_MODEL", "google/gemini-2.5-flash")  # better eyes, still cheap
 DB_PATH = os.path.expanduser(os.environ.get("HOUSE_DB", "~/house/inventory.db"))
 PORT = int(os.environ.get("PORT", "8080"))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -100,8 +101,9 @@ PHOTOS ("photo_items" and "photo_location" are [] and "" unless below says other
   "supplies") unless you add what kind. Skip furniture, shelves, walls,
   vehicles, and anything you can't make out. At most 25. Do NOT also put
   them in "save".
-- If the person said where the photo was taken, put that in
-  "photo_location". If not, leave it "" and in "reply" briefly name a few
+- Words sent WITH a photo almost always say where it was taken ("basement
+  storage shelf"): put them in "photo_location". Never answer them as a
+  question about the INVENTORY. If not, leave it "" and in "reply" briefly name a few
   things you see and ask where this is.
 - If PHOTO ITEMS WAITING is not "(none)" and this message says where they
   are (e.g. "that's the garage, back wall"), put that place in
@@ -123,8 +125,8 @@ the riddle line must be reassuring and must NOT contain the word "not" or
 riddles; don't repeat the examples word for word."""
 
 
-def ask_model(messages):
-    body = json.dumps({"model": MODEL, "max_tokens": 900, "temperature": 0.2,
+def ask_model(messages, model=MODEL):
+    body = json.dumps({"model": model, "max_tokens": 1500, "temperature": 0.2,
                        "response_format": {"type": "json_object"},
                        "messages": messages}).encode()
     req = urllib.request.Request(gateway_url(), data=body,
@@ -154,23 +156,29 @@ def chat(message, history, today, photo=None, pending=None):
         else:
             messages.append({"role": "user", "content": message})
 
-        answer = json.loads(ask_model(messages))
+        raw = ask_model(messages, PHOTO_MODEL if photo else MODEL)
+        answer = json.loads(raw[raw.find("{"):raw.rfind("}") + 1])  # some models wrap JSON in ```
         saved = []
-        for s in answer.get("save") or []:
-            item, location = str(s.get("item", "")).strip(), str(s.get("location", "")).strip()
-            if item and location:
-                save_item(con, item, location, today)
-                saved.append({"item": item, "location": location})
 
         # Photo items: the app (not the AI) keeps track of what's waiting for a spot.
         seen = [str(p).strip() for p in (answer.get("photo_items") or []) if str(p).strip()][:25] if photo else []
         waiting = seen or pending
         place = str(answer.get("photo_location") or "").strip()
         if waiting and place:
-            for item in waiting:
+            for item in dict.fromkeys(waiting):
                 save_item(con, item, place, today)
                 saved.append({"item": item, "location": place})
             waiting = []
+
+        # Ordinary "I put X in Y" saves. A photo message only saves its own items.
+        if not photo:
+            done = {s["item"].lower() for s in saved}
+            for s in answer.get("save") or []:
+                item, location = str(s.get("item", "")).strip(), str(s.get("location", "")).strip()
+                if item and location and item.lower() not in done:
+                    save_item(con, item, location, today)
+                    saved.append({"item": item, "location": location})
+                    done.add(item.lower())
         return {"reply": str(answer.get("reply", "")), "saved": saved, "pending": waiting}
     finally:
         con.close()
