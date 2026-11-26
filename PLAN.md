@@ -17,7 +17,7 @@ A few hours each day. Tick a box when its "done when" is true.
 
 ## Friday: the risky part first
 
-- [ ] **3. Snap a photo.** Take a photo with the phone, and the page shrinks
+- [x] **3. Snap a photo.** Take a photo with the phone, and the page shrinks
   it. The AI lists what it sees, you say where that shelf is, and every item is
   saved there. It's the riskiest step, so it goes first on Friday.
   *Done when:* the Photo test in the README passes on a real shelf.
