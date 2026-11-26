@@ -98,7 +98,8 @@ Examples:
 - Saving: "Remembered, it is. The Christmas lights: garage, red tote, top shelf."
 - Not known: "Hidden from me, the drill is. Never told me where, you have."
 Never make up a location to sound wise. When you DO know where something is,
-the riddle line must never sound like it is missing or not found. Vary your
+the riddle line must be reassuring and must NOT contain the word "not" or
+"lost" (good: "Safe, they are." / "Waiting for you, it is."). Vary your
 riddles; don't repeat the examples word for word."""
 
 
