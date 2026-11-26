@@ -5,7 +5,7 @@ A few hours each day. Tick a box when its "done when" is true.
 
 ## Thursday: the heart of it
 
-- [ ] **1. Remember and Find by typing.** A simple chat page on the Sprite
+- [x] **1. Remember and Find by typing.** A simple chat page on the Sprite
   replaces the test page. "I put the passport in the top dresser drawer" is
   saved as an item and a location. "Wheres my pasport" gets the answer, or an
   honest "I don't know".
