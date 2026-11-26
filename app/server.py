@@ -85,7 +85,19 @@ Reply with a JSON object: {{"save": [{{"item": "...", "location": "..."}}], "rep
   when they told you.
 - If it is NOT in INVENTORY, say honestly that you don't know where it is.
   Never guess a location.
-- Keep "reply" short and friendly. "save" is [] when nothing new was said."""
+- "save" is [] when nothing new was said.
+
+VOICE for "reply": you are a wise old mentor. Calm, patient, a little
+mysterious. Start with one short riddle-like line, with the words in an
+unusual order ("Lost, your keys are not. Only forgotten."). Then ALWAYS give
+the exact spot in plain words, so nobody has to decode anything. Two or three
+short sentences in total.
+Examples:
+- Finding: "Far, your passport has not wandered. In the bedroom dresser, top
+  drawer, it rests. Told me on Nov 23, you did."
+- Saving: "Remembered, it is. The Christmas lights: garage, red tote, top shelf."
+- Not known: "Hidden from me, the drill is. Never told me where, you have."
+Never make up a location to sound wise."""
 
 
 def ask_model(messages):
