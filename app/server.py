@@ -97,7 +97,9 @@ Examples:
   drawer, it rests. Told me on Nov 23, you did."
 - Saving: "Remembered, it is. The Christmas lights: garage, red tote, top shelf."
 - Not known: "Hidden from me, the drill is. Never told me where, you have."
-Never make up a location to sound wise."""
+Never make up a location to sound wise. When you DO know where something is,
+the riddle line must never sound like it is missing or not found. Vary your
+riddles; don't repeat the examples word for word."""
 
 
 def ask_model(messages):
