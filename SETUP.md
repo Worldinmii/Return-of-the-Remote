@@ -48,3 +48,5 @@ From inside the Sprite, `curl -s https://api.sprites.dev/v1/gateway/list` shows 
 **Where your items are kept:** `~/house/inventory.db` on the Sprite. That's a small database file, outside the code folder, so `update-code.sh` never touches it and it never goes to GitHub. To keep it somewhere else, set `HOUSE_DB` when starting the app.
 
 After each `update-code.sh`, restart the service so the new code is used.
+
+**Which AI models it uses** (both go through the same OpenRouter connector): `openai/gpt-4o-mini` for chat, and `google/gemini-2.5-flash` for photos, because it's better at naming what's on a shelf. To change them, set `MODEL` or `PHOTO_MODEL` when starting the app.
