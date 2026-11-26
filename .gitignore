@@ -1,0 +1,7 @@
+# The house inventory never goes in the repo
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+__pycache__/
+.DS_Store

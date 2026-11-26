@@ -1,0 +1,165 @@
+"""Return of the Remote: tell it where you put things, ask it later.
+
+Runs on a Fly.io Sprite as a service on port 8080. The AI model is reached
+through the Sprite's OpenRouter connector, so no API key lives here.
+The house inventory is a small SQLite database kept OUTSIDE the code folder
+(default ~/house/inventory.db), so code updates never erase it and it never
+ends up in the git repo.
+"""
+import json
+import os
+import re
+import sqlite3
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+MODEL = os.environ.get("MODEL", "openai/gpt-4o-mini")
+DB_PATH = os.path.expanduser(os.environ.get("HOUSE_DB", "~/house/inventory.db"))
+PORT = int(os.environ.get("PORT", "8080"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+_gateway = None
+
+
+def gateway_url():
+    """Find this Sprite's OpenRouter connector address (it differs per account)."""
+    global _gateway
+    if _gateway is None:
+        with urllib.request.urlopen("https://api.sprites.dev/v1/gateway/list", timeout=30) as r:
+            conns = json.load(r)["connections"]
+        base = next(c["gateway_base_url"] for c in conns if c["provider"] == "openrouter")
+        _gateway = base + "/v1/chat/completions"
+    return _gateway
+
+
+# ---------- the house inventory ----------
+
+def db():
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    con = sqlite3.connect(DB_PATH, timeout=10)
+    con.execute("""CREATE TABLE IF NOT EXISTS items (
+        id INTEGER PRIMARY KEY,
+        item TEXT NOT NULL,
+        location TEXT NOT NULL,
+        saved_on TEXT NOT NULL)""")
+    return con
+
+
+def all_items(con):
+    return con.execute("SELECT item, location, saved_on FROM items ORDER BY id").fetchall()
+
+
+def save_item(con, item, location, today):
+    """Save an item. If it's already known, its location is replaced (a move)."""
+    cur = con.execute("UPDATE items SET location=?, saved_on=? WHERE lower(item)=lower(?)",
+                      (location, today, item))
+    if cur.rowcount == 0:
+        con.execute("INSERT INTO items (item, location, saved_on) VALUES (?,?,?)",
+                    (item, location, today))
+    con.commit()
+
+
+# ---------- the brain ----------
+
+RULES = """You are the memory of one household. People tell you where they put
+things, and later ask where things are.
+
+Today is {today}.
+
+Everything you know about the house is in INVENTORY below (item | location |
+date they told you). It is the ONLY source of truth.
+
+INVENTORY:
+{inventory}
+
+Reply with a JSON object: {{"save": [{{"item": "...", "location": "..."}}], "reply": "..."}}
+
+- If the person says where they put or keep something, add each thing to
+  "save". "item" is a short name they would use to ask for it later
+  ("passport", "spare car key"). "location" keeps every detail they gave
+  ("bedroom dresser, top drawer"). If the item is already in INVENTORY, use
+  the same item name so the location gets updated.
+- If they ask where something is, look in INVENTORY. Match loosely: typos,
+  other words for the same thing, singular/plural ("pasport" = "passport",
+  "the lights for the tree" = "Christmas lights"). Answer with the location and
+  when they told you.
+- If it is NOT in INVENTORY, say honestly that you don't know where it is.
+  Never guess a location.
+- Keep "reply" short and friendly. "save" is [] when nothing new was said."""
+
+
+def ask_model(messages):
+    body = json.dumps({"model": MODEL, "max_tokens": 500, "temperature": 0.2,
+                       "response_format": {"type": "json_object"},
+                       "messages": messages}).encode()
+    req = urllib.request.Request(gateway_url(), data=body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)["choices"][0]["message"]["content"]
+
+
+def chat(message, history, today):
+    con = db()
+    try:
+        rows = all_items(con)
+        inventory = "\n".join(f"- {i} | {l} | {d}" for i, l, d in rows) or "(empty)"
+        messages = [{"role": "system", "content": RULES.format(today=today, inventory=inventory)}]
+        for turn in history[-6:]:
+            if turn.get("role") in ("user", "assistant") and isinstance(turn.get("content"), str):
+                messages.append({"role": turn["role"], "content": turn["content"][:2000]})
+        messages.append({"role": "user", "content": message})
+
+        answer = json.loads(ask_model(messages))
+        saved = []
+        for s in answer.get("save") or []:
+            item, location = str(s.get("item", "")).strip(), str(s.get("location", "")).strip()
+            if item and location:
+                save_item(con, item, location, today)
+                saved.append({"item": item, "location": location})
+        return {"reply": str(answer.get("reply", "")), "saved": saved}
+    finally:
+        con.close()
+
+
+# ---------- the web page ----------
+
+class Handler(BaseHTTPRequestHandler):
+    def send(self, code, body, ctype):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path.split("?")[0] in ("/", "/index.html"):
+            with open(os.path.join(HERE, "index.html"), "rb") as f:
+                self.send(200, f.read(), "text/html; charset=utf-8")
+        else:
+            self.send(404, b"Not found", "text/plain")
+
+    def do_POST(self):
+        if self.path != "/api/chat":
+            return self.send(404, b"Not found", "text/plain")
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if length > 50_000:
+                raise ValueError("Message too long")
+            data = json.loads(self.rfile.read(length))
+            message = str(data.get("message", "")).strip()[:2000]
+            today = str(data.get("today", ""))
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", today):
+                raise ValueError("Missing today's date")
+            if not message:
+                raise ValueError("Empty message")
+            result = chat(message, data.get("history") or [], today)
+            self.send(200, json.dumps(result).encode(), "application/json")
+        except Exception as e:
+            self.send(200, json.dumps({"reply": f"Something went wrong: {e}", "saved": []}).encode(),
+                      "application/json")
+
+
+if __name__ == "__main__":
+    db().close()
+    print(f"Return of the Remote on port {PORT}, inventory at {DB_PATH}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

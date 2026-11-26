@@ -35,6 +35,16 @@ Fly.io stores the key encrypted. The Sprite calls a Fly.io "gateway" web address
 
 Code flows **Mac → GitHub → Sprite**. GitHub is the one true copy. Copy [`sprite/update-code.sh`](sprite/update-code.sh) to `~/update-code.sh` on the Sprite. When run, it downloads the latest `main` branch into `~/Return-of-the-Remote` through the GitHub connector, so no GitHub password lives on the Sprite. If you use your own fork, run it as `REPO=you/your-fork ~/update-code.sh`.
 
-## 5. Check it works
+## 5. Check the connectors work
 
-From inside the Sprite, `curl -s https://api.sprites.dev/v1/gateway/list` shows both connectors and their gateway web addresses. Then run the test page, [`sprite/test-page/server.py`](sprite/test-page/server.py), as a Sprite service on port 8080 (ask Claude to "create a service called test-page that runs python3 on that file, on port 8080"). It should answer a question at the Sprite's web address.
+From inside the Sprite, `curl -s https://api.sprites.dev/v1/gateway/list` shows both connectors and their gateway web addresses. If you want a quick one-question check, [`sprite/test-page/server.py`](sprite/test-page/server.py) is a tiny test page that answers one question.
+
+## 6. Run the app
+
+1. Run `~/update-code.sh` to get the latest code onto the Sprite.
+2. Ask Claude to "create a service called app that runs `python3 /home/sprite/Return-of-the-Remote/app/server.py` on port 8080." A Sprite can have only one web service, so stop or remove the test page first.
+3. Open the Sprite's web address, tell it where something is, and ask for it back.
+
+**Where your items are kept:** `~/house/inventory.db` on the Sprite. That's a small database file, outside the code folder, so `update-code.sh` never touches it and it never goes to GitHub. To keep it somewhere else, set `HOUSE_DB` when starting the app.
+
+After each `update-code.sh`, restart the service so the new code is used.
