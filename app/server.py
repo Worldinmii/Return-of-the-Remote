@@ -76,7 +76,8 @@ PHOTO ITEMS WAITING FOR A LOCATION:
 {pending}
 
 Reply with a JSON object:
-{{"save": [{{"item": "...", "location": "..."}}], "pending": ["..."], "reply": "..."}}
+{{"save": [{{"item": "...", "location": "..."}}],
+  "photo_items": ["..."], "photo_location": "...", "reply": "..."}}
 
 - If the person says where they put or keep something, add each thing to
   "save". "item" is a short name they would use to ask for it later
@@ -91,19 +92,20 @@ Reply with a JSON object:
   Never guess a location.
 - "save" is [] when nothing new was said.
 
-PHOTOS:
-- If the message has a photo, find the separate things in it that someone
-  might later look for (tools, boxes, cables, documents, decorations...).
-  Skip the shelf or furniture itself and anything you can't make out. Use
-  short everyday names, and add a detail when it helps tell things apart
-  ("red toolbox", "box of Christmas ornaments"). At most 25 items.
-- If the person said where the photo was taken, put every item in "save"
-  with that location and set "pending" to [].
-- If they did NOT say where, don't save anything yet: put the item names in
-  "pending", briefly say what you see, and ask where this is.
+PHOTOS ("photo_items" and "photo_location" are [] and "" unless below says otherwise):
+- If the message has a photo, put in "photo_items" each separate thing in it
+  that someone might later go looking for. Be specific, the way a person
+  would ask for it: "socket wrench set", "orange extension cord", "box
+  labeled XMAS", "cordless drill". Skip vague words ("tools", "boxes",
+  "supplies") unless you add what kind. Skip furniture, shelves, walls,
+  vehicles, and anything you can't make out. At most 25. Do NOT also put
+  them in "save".
+- If the person said where the photo was taken, put that in
+  "photo_location". If not, leave it "" and in "reply" briefly name a few
+  things you see and ask where this is.
 - If PHOTO ITEMS WAITING is not "(none)" and this message says where they
-  are, save each waiting item at that location and set "pending" to [].
-  If the message is about something else, keep them in "pending" unchanged.
+  are (e.g. "that's the garage, back wall"), put that place in
+  "photo_location". They will all be saved there; say so in "reply".
 
 VOICE for "reply": you are a wise old mentor. Calm, patient, a little
 mysterious. Start with one short riddle-like line, with the words in an
@@ -139,9 +141,9 @@ def chat(message, history, today, photo=None, pending=None):
     try:
         rows = all_items(con)
         inventory = "\n".join(f"- {i} | {l} | {d}" for i, l, d in rows) or "(empty)"
-        waiting = "\n".join(f"- {p}" for p in pending) or "(none)"
+        waiting_text = "\n".join(f"- {p}" for p in pending) or "(none)"
         messages = [{"role": "system", "content": RULES.format(
-            today=today, inventory=inventory, pending=waiting)}]
+            today=today, inventory=inventory, pending=waiting_text)}]
         for turn in history[-6:]:
             if turn.get("role") in ("user", "assistant") and isinstance(turn.get("content"), str):
                 messages.append({"role": turn["role"], "content": turn["content"][:2000]})
@@ -159,8 +161,17 @@ def chat(message, history, today, photo=None, pending=None):
             if item and location:
                 save_item(con, item, location, today)
                 saved.append({"item": item, "location": location})
-        still_waiting = [str(p) for p in (answer.get("pending") or []) if str(p).strip()][:25]
-        return {"reply": str(answer.get("reply", "")), "saved": saved, "pending": still_waiting}
+
+        # Photo items: the app (not the AI) keeps track of what's waiting for a spot.
+        seen = [str(p).strip() for p in (answer.get("photo_items") or []) if str(p).strip()][:25] if photo else []
+        waiting = seen or pending
+        place = str(answer.get("photo_location") or "").strip()
+        if waiting and place:
+            for item in waiting:
+                save_item(con, item, place, today)
+                saved.append({"item": item, "location": place})
+            waiting = []
+        return {"reply": str(answer.get("reply", "")), "saved": saved, "pending": waiting}
     finally:
         con.close()
 
