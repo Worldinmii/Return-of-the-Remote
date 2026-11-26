@@ -21,7 +21,7 @@ A few hours each day. Tick a box when its "done when" is true.
   it. The AI lists what it sees, you say where that shelf is, and every item is
   saved there. It's the riskiest step, so it goes first on Friday.
   *Done when:* the Photo test in the README passes on a real shelf.
-- [ ] **4. Install it like an app.** Home-screen icon on the iPhone.
+- [x] **4. Install it like an app.** Home-screen icon on the iPhone.
   *Done when:* it opens from the home screen without the browser bars.
 - [ ] **5. Sleep and wake (issue #10).** Learn how long the Sprite takes to
   fall asleep and where to see that it's asleep.
