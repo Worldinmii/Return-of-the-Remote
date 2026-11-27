@@ -93,6 +93,13 @@
         box.textContent = '☀️ Awake, I am.';
       }
       box.style.display = 'block';
+      if (w.demo) {
+        const hint = log.querySelector('.hint');
+        if (hint) hint.innerHTML =
+          '🏠 <b>This is a demo house.</b> Every hiding place here is made up.<br><br>' +
+          'Try: “Where's the passport?” · “wheres the remote” · “Where did I put the drill?”<br>' +
+          'Or tell it something: “The flashlight is under the kitchen sink.”';
+      }
     } catch (e) {}
   })();
   const history = [];

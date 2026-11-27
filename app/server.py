@@ -21,6 +21,7 @@ PORT = int(os.environ.get("PORT", "8080"))
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAST_SEEN = os.path.join(os.path.dirname(DB_PATH), "last_seen")  # when anyone last used the app
 STARTED = time.time()  # a Sprite waking from deep sleep starts this app fresh
+DEMO = os.environ.get("DEMO") == "1"  # the public demo Sprite with a made-up house
 
 
 def wake_report():
@@ -37,7 +38,7 @@ def wake_report():
     except OSError:
         pass
     return {"asleep_for": None if last is None else round(now - last),
-            "started_secs_ago": round(now - STARTED, 1)}
+            "started_secs_ago": round(now - STARTED, 1), "demo": DEMO}
 
 _gateway = None
 
