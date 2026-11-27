@@ -23,7 +23,7 @@ A few hours each day. Tick a box when its "done when" is true.
   *Done when:* the Photo test in the README passes on a real shelf.
 - [x] **4. Install it like an app.** Home-screen icon on the iPhone.
   *Done when:* it opens from the home screen without the browser bars.
-- [ ] **5. Sleep and wake (issue #10).** Learn how long the Sprite takes to
+- [x] **5. Sleep and wake (issue #10).** Learn how long the Sprite takes to
   fall asleep and where to see that it's asleep.
   *Done when:* one practice run where it sleeps, wakes, and still remembers.
 
