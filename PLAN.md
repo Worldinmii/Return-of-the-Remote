@@ -29,7 +29,7 @@ A few hours each day. Tick a box when its "done when" is true.
 
 ## Saturday: ready to submit
 
-- [ ] **6. Demo Sprite for judges.** A second Sprite with a made-up house, its
+- [x] **6. Demo Sprite for judges.** A second Sprite with a made-up house, its
   own OpenRouter key capped at about $2, and a public web address. Its name must
   **not** start with `return-of-the-remote` (use something like `rotr-demo`),
   or it would match our real connectors and spend our house's key.

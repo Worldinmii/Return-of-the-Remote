@@ -11,6 +11,9 @@ they rest, beneath the takeout menus."*
 
 Built for **Fly.io Hacksgiving 2026** by Raul Limon, mentored by James Strang.
 
+**▶ Try it:** [rotr-demo-b6xrm.sprites.app](https://rotr-demo-b6xrm.sprites.app), a demo
+house where every hiding place is made up. Ask *"wheres the remote"*.
+
 ---
 
 ## The problem
