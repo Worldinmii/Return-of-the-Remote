@@ -50,3 +50,14 @@ From inside the Sprite, `curl -s https://api.sprites.dev/v1/gateway/list` shows 
 After each `update-code.sh`, restart the service so the new code is used.
 
 **Which AI models it uses** (both go through the same OpenRouter connector): `openai/gpt-4o-mini` for chat, and `google/gemini-2.5-flash` for photos, because it's better at naming what's on a shelf. To change them, set `MODEL` or `PHOTO_MODEL` when starting the app.
+
+## 7. Optional: a public demo house (for judges or friends)
+
+Your real house stays private. To let strangers try the app, make a **second** Sprite with made-up items:
+
+1. Create a Sprite whose name does **not** start with your real Sprite's name (ours is `rotr-demo`). Otherwise it would match your real connectors and could spend your real key.
+2. Make a **separate** OpenRouter key with a small cap (we used $2, never resets) and add it as a **second** OpenRouter connector with **Name Prefix** set to the demo Sprite's name.
+3. Copy the `app/` folder to the demo Sprite (for example to `~/app`) and load the made-up house: `cd ~/app && python3 demo_house.py`.
+4. Run it in demo mode: a service called `app` that runs `env DEMO=1 python3 /home/sprite/app/server.py` on port 8080. Demo mode shows "This is a demo house" with things to try.
+5. Make its web address public. The dashboard has no switch for this, so on your Mac run `bash sprite/make-public.sh rotr-demo` and paste a Sprites token (Sprites → Tokens) when asked. Delete the token afterwards. To make it private again: `bash sprite/make-public.sh rotr-demo private`.
+6. Save a checkpoint once it looks right. If strangers fill it with junk, restore that checkpoint to reset the demo house.
