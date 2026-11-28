@@ -243,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0].lstrip("/") or "index.html"
         if path == "api/wake":
             return self.send(200, json.dumps(wake_report()).encode(), "application/json")
-        if path not in STATIC:
+        if path not in STATIC or not os.path.exists(os.path.join(HERE, path)):
             return self.send(404, b"Not found", "text/plain")
         with open(os.path.join(HERE, path), "rb") as f:
             self.send(200, f.read(), STATIC[path])
