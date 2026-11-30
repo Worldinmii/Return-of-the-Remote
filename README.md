@@ -24,8 +24,8 @@ memory of where we put it is gone.
 
 ## The idea
 
-A friendly AI agent you talk to (by text, or voice) that keeps track of what's in
-your house and where it lives.
+A friendly AI agent you chat with that keeps track of what's in your house and
+where it lives.
 
 - **Tell it:** "I put the spare car key in the kitchen junk drawer."
 - **Ask it later:** "Where's the spare car key?"
@@ -35,24 +35,27 @@ It runs on a **Fly.io Sprite**: a small persistent computer for an AI agent. The
 Sprite keeps the agent's memory (the house inventory) on its disk, sleeps when
 nobody's using it, and wakes up with everything still where it was.
 
-## What it should do (MVP for the hackathon)
+## What it does (all working)
 
-1. **Remember** — add an item and its location in plain language
+1. ✅ **Remember** — add an item and its location in plain language
    ("winter boots → basement, blue bin on the left shelf").
    *Done when:* I tell it where I put something, close the app, open it again
    the next day, and it still knows.
-2. **Find** — ask "where is X?" and get an answer, even with fuzzy wording
+2. ✅ **Find** — ask "where is X?" and get an answer, even with fuzzy wording
    ("where's my passport" finds "passport + birth certificates folder").
    *Done when:* I ask with different words or a misspelling ("wheres my pasport")
    and it still finds the passport, and says so honestly when it doesn't know.
-3. 📸 **Snap a photo** of a shelf or bin, and the agent lists what it sees and
+3. ✅ 📸 **Snap a photo** of a shelf or bin, and the agent lists what it sees and
    saves each item to that spot.
    *Done when:* I photograph a real shelf in my house, it saves at least most of
    the items on it, and then Find can answer "where's the ___?" for one of them.
+4. ✅ **Move** — "I moved the drill to the garage" updates the location.
+5. ✅ **Install it like an app** on the iPhone home screen.
+6. ✅ **Sleeps and wakes** — when you open it, it tells you how long the Sprite
+   slept, and still remembers everything.
 
-## Nice-to-haves (if we have time)
+## Ideas for later
 
-- **Move** — "I moved the drill to the garage" updates the location.
 - **List** — "What's in the hall closet?"
 - **Forget** — remove items that are gone (lent out, thrown away).
 - 🏠 **Rooms → containers → items** structure (House › Basement › Blue bin › Boots).
@@ -86,7 +89,20 @@ Hacksgiving has two required technical rules. Here's how this project meets them
    **OpenRouter** connector to reach the AI model that understands what you
    tell it ("I put the keys in the junk drawer") and answers your questions.
    The connector keeps the OpenRouter key with Fly.io, so the key is never
-   stored on the Sprite.
+   stored on the Sprite. A second connector, **GitHub**, lets the Sprite pull
+   new versions of the code from this repo.
+
+## How it works
+
+- A small **Python** web app (no extra libraries) runs as a service on the
+  Sprite and serves the chat page.
+- The house inventory is a **SQLite** file on the Sprite's disk, kept outside
+  the code folder so updates never erase it.
+- Each message goes through the OpenRouter connector to an AI model:
+  **GPT-4o mini** for chat, **Gemini 2.5 Flash** for photos. The model replies
+  with what to save and what to say; the app does the saving.
+- When the page opens, the app checks when it was last used and shows the
+  "😴 Asleep for…" box.
 
 ## Who can find your passport? (security)
 
